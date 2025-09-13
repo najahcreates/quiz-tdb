@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Custom Geography Quiz</title>
+<style>
+  /* Reset & base */
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    background: #f0f4f8;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0; padding: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 20px;
+    color: #333;
+  }
+  .container {
+    background: white;
+    max-width: 600px;
+    width: 100%;
+    padding: 30px 40px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+  }
+
+  h1 {
+    margin: 0 0 15px 0;
+    font-weight: 700;
+    font-size: 2.2rem;
+    color: #2c3e50;
+    text-align: center;
+  }
+
+  /* --- SETTINGS FORM --- */
+  #settingsForm {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+  }
+  label {
+    font-weight: 600;
+  }
+  select, input[type=number] {
+    padding: 10px;
+    border-radius: 8px;
+    border: 1.5px solid #ccc;
+    font-size: 1rem;
+    transition: border-color 0.3s;
+  }
+  select:focus, input[type=number]:focus {
+    outline: none;
+    border-color: #3498db;
+  }
+  #startBtn {
+    padding: 14px 20px;
+    font-weight: 700;
+    font-size: 1.1rem;
+    background-color: #3498db;
+    color: white;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    box-shadow: 0 5px 12px rgba(52, 152, 219, 0.6);
+    transition: background-color 0.3s ease;
+  }
+  #startBtn:disabled {
+    background-color: #7fb3d5;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  /* --- QUIZ UI --- */
+  .progress-container {
+    background: #e0e0e0;
+    border-radius: 50px;
+    height: 12px;
+    overflow: hidden;
+  }
+
+  .progress-bar {
+    height: 100%;
+    width: 0%;
+    background: #3498db;
+    border-radius: 50px;
+    transition: width 0.3s ease;
+  }
+
+  #score {
+    text-align: right;
+    font-weight: 600;
+    color: #555;
+  }
+  /* Updated styles for question & answers */
+#question {
+  font-size: 1.5rem;
+  font-weight: 700;
+  min-height: 90px;
+  line-height: 1.6;
+  padding: 20px 25px;
+  background-color: #f9fafd;
+  border-radius: 12px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+  margin-bottom: 25px;
+  max-width: 100%;
+  word-wrap: break-word;
+}
+
+.answers {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.answers button {
+  width: 100%;
+  padding: 15px 20px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  background: #ffffff;
+  border: 2px solid #d0d7de;
+  border-radius: 14px;
+  cursor: pointer;
+  box-shadow: 0 1px 6px rgba(0,0,0,0.1);
+  transition: background-color 0.3s, border-color 0.3s, transform 0.15s ease;
+  text-align: left;
+  user-select: none;
+}
+
+.answers button:hover:not(:disabled),
+.answers button:focus:not(:disabled) {
+  background-color: #e8f1fb;
+  border-color: #3498db;
+  outline: none;
+  transform: translateY(-2px);
+}
+
+.answers button.correct {
+  background-color: #27ae60 !important;
+  border-color: #27ae60 !important;
+  color: white;
+  box-shadow: 0 6px 12px rgba(39, 174, 96, 0.5);
+}
+
+.answers button.incorrect {
+  background-color: #c0392b !important;
+  border-color: #c0392b !important;
+  color: white;
+  box-shadow: 0 6px 12px rgba(192, 57, 43, 0.5);
+}
+
+/* Adjust for smaller screens */
+@media (max-width: 480px) {
+  #question {
+    font-size: 1.3rem;
+    padding: 16px 20px;
+    min-height: 100px;
+  }
+}
+
+
+  #question {
+    font-size: 1.3rem;
+    font-weight: 600;
+    min-height: 70px;
+    line-height: 1.4;
+  }
+
+  .answers {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .answers button {
+    padding: 12px 15px;
+    font-size: 1rem;
+    font-weight: 600;
+    background: #ecf0f1;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+    transition: background-color 0.3s, transform 0.15s ease;
+    user-select: none;
+  }
+
+  .answers button:hover:not(:disabled) {
+    background-color: #d0d7de;
+    transform: translateY(-2px);
+  }
+
+  .answers button:disabled {
+    cursor: default;
+    opacity: 0.85;
+  }
+
+  .answers button.correct {
+    background-color: #2ecc71 !important;
+    color: white;
+    box-shadow: 0 4px 8px rgba(46, 204, 113, 0.4);
+  }
+
+  .answers button.incorrect {
+    background-color: #e74c3c !important;
+    color: white;
+    box-shadow: 0 4px 8px rgba(231, 76, 60, 0.4);
+  }
+
+  #nextBtn {
+    margin-top: 20px;
+    padding: 12px 20px;
+    font-weight: 700;
+    font-size: 1.1rem;
+    background-color: #3498db;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    align-self: flex-end;
+    box-shadow: 0 5px 12px rgba(52, 152, 219, 0.6);
+    transition: background-color 0.3s ease;
+  }
+
+  #nextBtn:disabled {
+    background-color: #7fb3d5;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  #restartBtn {
+    padding: 14px 24px;
+    font-weight: 700;
+    font-size: 1.2rem;
+    background-color: #27ae60;
+    color: white;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    box-shadow: 0 5px 12px rgba(39, 174, 96, 0.6);
+    transition: background-color 0.3s ease;
+    width: 100%;
+  }
+
+  #restartBtn:hover {
+    background-color: #219150;
+  }
+
+  /* Loading Spinner */
+  .spinner {
+    margin: 40px auto;
+    width: 50px;
+    height: 50px;
+    border: 6px solid #ddd;
+    border-top-color: #3498db;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  /* Responsive */
+  @media (max-width: 480px) {
+    .answers {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="container" role="main" aria-label="Custom Geography Quiz">
+
+  <h1>Custom Geography Quiz</h1>
+
+  <!-- SETTINGS FORM -->
+  <form id="settingsForm" aria-label="Quiz Settings">
+    <label for="categorySelect">Category:</label>
+    <select id="categorySelect" required>
+      <option value="22" selected>Geography</option>
+      <option value="9">General Knowledge</option>
+      <option value="21">Sports</option>
+      <option value="23">History</option>
+      <option value="18">Science: Computers</option>
+      <option value="27">Animals</option>
+      <!-- add more categories from opentdb.com if you want -->
+    </select>
+
+    <label for="difficultySelect">Difficulty:</label>
+    <select id="difficultySelect" required>
+      <option value="easy">Easy</option>
+      <option value="medium" selected>Medium</option>
+      <option value="hard">Hard</option>
+    </select>
+
+    <label for="amountInput">Number of questions (1-50):</label>
+    <input type="number" id="amountInput" min="1" max="50" value="20" required />
+
+    <button type="submit" id="startBtn">Start Quiz</button>
+  </form>
+
+  <!-- QUIZ UI -->
+  <div id="quizUI" style="display:none;">
+    <div class="progress-container" aria-label="Question progress">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div id="score" aria-live="polite" aria-atomic="true">Score: 0 / 0</div>
+
+    <div id="question" tabindex="0"></div>
+
+    <div class="answers" id="answers"></div>
+
+    <button id="nextBtn" disabled aria-disabled="true" aria-label="Next question">Next</button>
+
+    <button id="restartBtn" style="display:none;">Restart Quiz</button>
+  </div>
+
+  <!-- LOADING -->
+  <div id="loading" style="display:none;">
+    <div class="spinner" role="status" aria-live="polite" aria-label="Loading questions"></div>
+  </div>
+
+  <!-- ERROR MESSAGE -->
+  <div id="errorMsg" style="display:none; color:#e74c3c; font-weight:700; text-align:center;"></div>
+
+</div>
+
+<script>
+  // DOM elements
+  const settingsForm = document.getElementById('settingsForm');
+  const categorySelect = document.getElementById('categorySelect');
+  const difficultySelect = document.getElementById('difficultySelect');
+  const amountInput = document.getElementById('amountInput');
+  const startBtn = document.getElementById('startBtn');
+
+  const quizUI = document.getElementById('quizUI');
+  const loading = document.getElementById('loading');
+  const errorMsg = document.getElementById('errorMsg');
+
+  const questionEl = document.getElementById('question');
+  const answersEl = document.getElementById('answers');
+  const nextBtn = document.getElementById('nextBtn');
+  const scoreEl = document.getElementById('score');
+  const progressBar = document.getElementById('progressBar');
+  const restartBtn = document.getElementById('restartBtn');
+
+  // Quiz state
+  let questions = [];
+  let currentQuestionIndex = 0;
+  let score = 0;
+
+  // Helper functions
+  function shuffleArray(array) {
+    for(let i = array.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [array[i], array[j]] = [array[j], array[i]];
+    }
+  }
+  function decodeHtml(html) {
+    const txt = document.createElement('textarea');
+    txt.innerHTML = html;
+    return txt.value;
+  }
+
+  // Build API URL from user choices
+  function buildApiUrl(category, difficulty, amount) {
+    return `https://opentdb.com/api.php?amount=${amount}&category=${category}&difficulty=${difficulty}&type=multiple`;
+  }
+
+  // Fetch questions from API
+  async function fetchQuestions(category, difficulty, amount) {
+    try {
+      errorMsg.style.display = 'none';
+      loading.style.display = 'block';
+      quizUI.style.display = 'none';
+
+      const url = buildApiUrl(category, difficulty, amount);
+      const res = await fetch(url);
+      const data = await res.json();
+
+      if(data.response_code !== 0 || !data.results.length) {
+        throw new Error('No questions found for your selection.');
+      }
+
+      questions = data.results;
+      currentQuestionIndex = 0;
+      score = 0;
+
+      loading.style.display = 'none';
+      quizUI.style.display = 'flex';
+      settingsForm.style.display = 'none';
+
+      updateScore();
+      updateProgress();
+      showQuestion();
+
+    } catch(error) {
+      loading.style.display = 'none';
+      errorMsg.textContent = error.message || 'Failed to load questions. Try again.';
+      errorMsg.style.display = 'block';
+    }
+  }
+
+  // Show question and answers
+  function showQuestion() {
+    nextBtn.disabled = true;
+    nextBtn.setAttribute('aria-disabled', 'true');
+    answersEl.innerHTML = '';
+
+    const q = questions[currentQuestionIndex];
+    questionEl.innerHTML = decodeHtml(q.question);
+    questionEl.focus();
+
+    const answers = [...q.incorrect_answers];
+    answers.push(q.correct_answer);
+    shuffleArray(answers);
+
+    answers.forEach(answer => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.innerHTML = decodeHtml(answer);
+      btn.addEventListener('click', () => selectAnswer(btn, q.correct_answer));
+      answersEl.appendChild(btn);
+    });
+
+    updateScore();
+    updateProgress();
+  }
+
+  // Handle answer selection
+  function selectAnswer(selectedBtn, correctAnswer) {
+    const buttons = answersEl.querySelectorAll('button');
+    buttons.forEach(button => {
+      button.disabled = true;
+      if (button.innerText === decodeHtml(correctAnswer)) {
+        button.classList.add('correct');
+        button.setAttribute('aria-label', button.innerText + ' - Correct answer');
+      } else if (button === selectedBtn) {
+        button.classList.add('incorrect');
+        button.setAttribute('aria-label', button.innerText + ' - Incorrect answer');
+      } else {
+        button.setAttribute('aria-label', button.innerText);
+      }
+    });
+
+    if (selectedBtn.innerText === decodeHtml(correctAnswer)) {
+      score++;
+    }
+
+    nextBtn.disabled = false;
+    nextBtn.setAttribute('aria-disabled', 'false');
+    nextBtn.focus();
+  }
+
+  // Update score display
+  function updateScore() {
+    scoreEl.textContent = `Score: ${score} / ${currentQuestionIndex}`;
+  }
+
+  // Update progress bar
+  function updateProgress() {
+    const progressPercent = (currentQuestionIndex / questions.length) * 100;
+    progressBar.style.width = progressPercent + '%';
+  }
+
+  // Show final screen
+  function showFinal() {
+    questionEl.textContent = `🎉 Quiz complete! Your final score: ${score} / ${questions.length}`;
+    answersEl.innerHTML = '';
+    nextBtn.style.display = 'none';
+    restartBtn.style.display = 'inline-block';
+    scoreEl.textContent = '';
+    progressBar.style.width = '100%';
+  }
+
+  // Event listeners
+  settingsForm.addEventListener('submit', e => {
+    e.preventDefault();
+    startBtn.disabled = true;
+    fetchQuestions(categorySelect.value, difficultySelect.value, amountInput.value).finally(() => {
+      startBtn.disabled = false;
+    });
+  });
+
+  nextBtn.addEventListener('click', () => {
+    currentQuestionIndex++;
+    if (currentQuestionIndex < questions.length) {
+      showQuestion();
+    } else {
+      showFinal();
+    }
+  });
+
+  restartBtn.addEventListener('click', () => {
+    quizUI.style.display = 'none';
+    restartBtn.style.display = 'none';
+    settingsForm.style.display = 'flex';
+    progressBar.style.width = '0%';
+    scoreEl.textContent = '';
+    questionEl.textContent = '';
+    answersEl.innerHTML = '';
+    errorMsg.style.display = 'none';
+  });
+
+</script>
+
+</body>
+</html>
